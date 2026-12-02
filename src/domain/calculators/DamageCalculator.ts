@@ -72,6 +72,20 @@ function resolvePower(input: DamageCalcInput): number {
   return move.power ?? 0
 }
 
+/**
+ * 特性による威力補正（ダメージ計算式に入る前の威力に掛ける）
+ * 威力そのものを変える特性はここで扱うことで、式の「+2」まで倍率がかからず正確になる
+ */
+function applyAbilityPowerModifier(power: number, input: DamageCalcInput): number {
+  const { move, attackerAbility, attackerStatus } = input
+  // どくぼうそう: どく/もうどく時に物理技の威力2倍（Champions仕様。SVまでは1.5倍）
+  if (attackerAbility === 'どくぼうそう' && move.category === '物理' &&
+      (attackerStatus === 'どく' || attackerStatus === 'もうどく')) {
+    return power * 2
+  }
+  return power
+}
+
 /** 攻撃実数値を解決 */
 function resolveAtk(input: DamageCalcInput): number {
   const { move, attackerStats, defenderStats, attackerAbility, attackerItem } = input
@@ -238,7 +252,7 @@ export function calculateDamage(input: DamageCalcInput): DamageResult {
   const { move, attackerAbility, defenderAbility,
           attackerStatus, defenderStats, field, isCritical = false } = input
 
-  const power = resolvePower(input)
+  const power = applyAbilityPowerModifier(resolvePower(input), input)
   if (power === 0) {
     const zeroRolls = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] as DamageResult['rolls']
     return {
