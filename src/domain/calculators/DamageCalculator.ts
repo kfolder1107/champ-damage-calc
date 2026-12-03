@@ -83,6 +83,11 @@ function applyAbilityPowerModifier(power: number, input: DamageCalcInput): numbe
       (attackerStatus === 'どく' || attackerStatus === 'もうどく')) {
     return power * 2
   }
+  // トランジスタ: でんき技の威力1.3倍（第9世代以降の仕様。内部倍率 5325/4096）
+  // スキン特性・だいちのはどう等で変換後にでんきタイプになった技も対象
+  if (attackerAbility === 'トランジスタ' && resolveMoveType(input) === 'でんき') {
+    return pokeRound(power * 5325 / 4096)
+  }
   return power
 }
 
