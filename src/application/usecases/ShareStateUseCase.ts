@@ -1,6 +1,7 @@
 import type { SpDistribution } from '@/domain/models/StatPoints'
 import { createSpDistribution } from '@/domain/models/StatPoints'
 import { APP_VERSION } from '@/infrastructure/version'
+import { AbilityRepository } from '@/data/repositories/AbilityRepository'
 
 interface ShareablePokemonState {
   pokemonId: number | null
@@ -66,7 +67,7 @@ function decodePokemon(params: URLSearchParams, prefix: string): ShareablePokemo
     pokemonId: id ? Number(id) : null,
     natureName: params.get(`${prefix}n`) ?? 'まじめ',
     sp: sp ? decodeSp(sp) : createSpDistribution(),
-    abilityName: params.get(`${prefix}ab`) ?? 'なし',
+    abilityName: AbilityRepository.normalizeName(params.get(`${prefix}ab`) ?? 'なし'),
     itemName: params.get(`${prefix}it`) ?? null,
     isMega: params.get(`${prefix}mg`) === '1',
     moves,

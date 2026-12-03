@@ -14,6 +14,7 @@ import movesData from '@/data/json/moves.json'
 import abilitiesData from '@/data/json/abilities.json'
 import itemsData from '@/data/json/items.json'
 import type { PokemonRecord, MegaPokemonRecord, MoveRecord, AbilityRecord, ItemRecord } from '@/data/schemas/types'
+import { LEGACY_ENGLISH_ABILITY_NAMES } from '@/data/repositories/legacyAbilityNames'
 
 const pokemon = pokemonData as PokemonRecord[]
 const mega = megaData as MegaPokemonRecord[]
@@ -279,6 +280,25 @@ describe('abilities.json integrity', () => {
       missing,
       `${missing.length} pokemon abilities not in abilities.json:\n${missing.slice(0, 10).join('\n')}`
     ).toHaveLength(0)
+  })
+
+  it('ability names should be Japanese (no name starting with a Latin letter)', () => {
+    // 計算ロジックは日本語名で特性を判定するため、英語名のままだと効果が発動しない
+    const english = abilities.filter(a => /^[A-Za-z]/.test(a.name)).map(a => a.name)
+    expect(english, `English ability names:\n${english.join('\n')}`).toHaveLength(0)
+  })
+
+  it('legacy English ability names should map to a unique ability with the same nameEn', () => {
+    const errors: string[] = []
+    for (const [en, ja] of Object.entries(LEGACY_ENGLISH_ABILITY_NAMES)) {
+      const matches = abilities.filter(a => a.name === ja)
+      if (matches.length !== 1) {
+        errors.push(`${en} -> ${ja}: ${matches.length} entries in abilities.json`)
+      } else if (matches[0].nameEn !== en) {
+        errors.push(`${en} -> ${ja}: nameEn is "${matches[0].nameEn}"`)
+      }
+    }
+    expect(errors, errors.join('\n')).toHaveLength(0)
   })
 })
 

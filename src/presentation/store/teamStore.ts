@@ -1,13 +1,22 @@
 import { create } from 'zustand'
 import type { Team, TeamMember } from '@/data/schemas/teamTypes'
+import { AbilityRepository } from '@/data/repositories/AbilityRepository'
 
 const STORAGE_KEY = 'pokemon-champions-teams-v1'
+
+/** 旧バージョンで保存された英語の特性名を日本語名へ変換する */
+function migrateTeams(teams: Team[]): Team[] {
+  return teams.map(t => ({
+    ...t,
+    members: t.members.map(m => ({ ...m, abilityName: AbilityRepository.normalizeName(m.abilityName) })),
+  }))
+}
 
 function loadFromStorage(): Team[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
-    return JSON.parse(raw) as Team[]
+    return migrateTeams(JSON.parse(raw) as Team[])
   } catch {
     return []
   }
